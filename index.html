@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trust Issues</title>
-<meta name="claude:search" content="Trust Issues is a pixel-art troll platformer played in the browser. You run and jump through twelve short levels full of collapsing floors, hidden spikes, doors that run away or bite, invisible floors, fake spikes, ground that moves when you jump, fake exits, a lights-out level and lying signs, dying over and over until you work out each trick. It is a rage game in the style of trap-filled kaizo platformers, with a death counter and taunting death messages.">
+<meta name="claude:search" content="Trust Issues is a pixel-art troll platformer played in the browser. You run and jump through eighteen short levels full of collapsing floors, hidden spikes, doors that run away or bite, invisible floors, fake spikes, ground that moves when you jump, fake exits, a lights-out level and lying signs, dying over and over until you work out each trick. It is a rage game in the style of trap-filled kaizo platformers, with a death counter and taunting death messages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -71,7 +71,12 @@ let S=1;
    z  ground / Z  brick that moves when you jump near it ("shifts": one [dx,dy] per group, left to right)
    u  spike that pops up and down on a timer   q  fake checkpoint   Q  door that only pretends to be the exit
    Options: dark (lights out), chase (spike wall), fill [[x,y,tile]] (a tile drawn over an entity).
-   A sign's text can be a list: later lines show up after you fail more. */
+   A sign's text can be a list: later lines show up after you fail more.
+   g  orange gate (solid until a button flips it)   G  teal gate (the opposite)   b  button (flips both)
+   d  locked door (opens when every real coin is collected)   O  cursed coin   E  spiky blob (do not stomp)
+   More options: eye [[closed,open],...] (it kills anything that moves while it is open; open 0 = fake warning),
+   echo N (a shadow repeats your moves N frames later), wrap [[x0,x1]] (pits that drop you back in from the sky),
+   update(g) may set g.flipY / g.rot to turn the picture (not the controls) upside down. */
 const LEVELS=[
 {name:'Totally Normal Level',w:52,rows:{
   8:'9.3o34.r',
@@ -160,7 +165,49 @@ const LEVELS=[
   11:'2.P.T13.w16.3u4.p39.M6.2h5.3o5.K3.R',
   12:'10#3.3#5z4#3n.3n16#2L2c2L2c2L7#.3z3.11#2.11#3f21#',
   13:'10#3.3#5z4#7.16#10L7#.3z3.11#2.11#3f21#'},
- signs:[['You know what to do.','RUN.','Faster.','Walk through what looks scary. Jump what looks safe.']]}
+ signs:[['You know what to do.','RUN.','Faster.','Walk through what looks scary. Jump what looks safe.']]},
+{name:'Greed',w:72,rows:{
+  8:'30.v',
+  9:'14.o24.o',
+  10:'21.o',
+  11:'2.P.T4.o4.h15.o5.X2.E2.X2.O5.o12.O.T.d',
+  12:'21#2f25#2L3c2L17#',
+  13:'21#2f25#7L17#'},
+ signs:[['The door wants ALL the coins.','ALL the coins. Yes, that one too.','Some coins bite. Look closely.','The greenish coins are not coins.'],'Missing coins? Press R for a hint.']},
+{name:'Do Not Press',w:64,fill:[[30,11,'G']],rows:{
+  7:'12.g16.2G',
+  8:'12.g16.2G20.4G.5g',
+  9:'12.g16.2G25.g3.g',
+  10:'12.g16.2G25.g3.g',
+  11:'2.P.T2.T.b2.g.T4.b5.T.b.Gb16.T.b6.g.D.g',
+  12:'16#8G28#2g10#',
+  13:'16#8L28#2L10#'},
+ signs:[['Buttons flip the blocks: solid becomes ghost, ghost becomes solid.','Orange and teal are opposites.','Count your presses.'],'DO NOT PRESS.','Whatever you do, press it.','This one is safe. Promise.',"Last button. You've earned it."]},
+{name:'Upside Down',w:80,
+ update(g){const x=(g.player.x+5)/T;g.flipY=(x>=12&&x<30)||(x>=48&&x<62);g.rot=x>=30&&x<62;},rows:{
+  11:'2.P.T14.^21.h2.e15.M11.K2.D',
+  12:'14#2.7#3.10#2.14#3c8#2.15#',
+  13:'14#2.7#3.10#2.14#3c8#2.15#'},
+ signs:[['Nothing strange here.','Stand on your head if it helps.','Up is down. Left is... also wrong.']]},
+{name:'The Pit',w:54,wrap:[[20,22],[42,44]],rows:{
+  3:'23.K24.r',
+  4:'18.10=2.3c.5=3.9=',
+  5:'36.=',6:'36.=',7:'36.=',8:'36.=',9:'36.=',10:'36.=',
+  11:'2.P.T11.T19.=3.4o4.R',
+  12:'10#3.7#3.19#3.9#',
+  13:'10#3.7#3.19#3.9#'},
+ signs:[['Mind the gaps. As always.','Some pits are deeper than others.','The sparkly pits go somewhere.'],['The only way up is down.','Let go of the keys while you fall.']]},
+{name:'Red Light',w:74,eye:[[150,70],[110,60],[70,0],[80,70],[160,50],[50,60],[100,0],[60,80]],rows:{
+  8:'52.v',
+  11:'2.P.T14.e48.h2.D',
+  12:'10#3.8#2L3c2L3c2L12#3.13#2.11#',
+  13:'10#3.8#12L12#.m.13#2.11#'},
+ signs:[['It only hurts if you move while it watches.','Freeze when the eye opens. Even mid-thought.','It twitches before it opens. Sometimes it lies.','Never be in the air when it opens.']]},
+{name:'Echo',w:64,echo:90,rows:{
+  11:'3.d2.P.T11.h11.2u18.e7.o',
+  12:'13#2.10#3.10#3.23#',
+  13:'13#2.10#.m.10#3.23#'},
+ signs:[['The door is right here. The key is not.','You are being followed.','It does everything you did, a moment later.','Never stand where you just stood.']]}
 ];
 
 const MSG={
@@ -178,7 +225,12 @@ const MSG={
  lava:['Hot. Very hot.','The floor is lava. Literally.'],
  wall:['I said RUN.','It was right behind you.'],
  spring:['Too much bounce.','The ceiling says hi.'],
- decor:['That checkpoint was decorative.','Checkpoint? What checkpoint?']
+ decor:['That checkpoint was decorative.','Checkpoint? What checkpoint?'],
+ echo:['You ran into yourself.','Your past caught up with you.','It only did what you did.'],
+ eye:['It saw that.','Red light means STOP.','You blinked first.','Not. A. Muscle.'],
+ crush:['You are now part of the wall.','Wrong place, wrong button.','Some buttons should stay unpressed.'],
+ cursed:['Not all that glitters.','That coin collected YOU.','Greed: 1. You: 0.'],
+ spiky:['That one has spikes. On top.','Stomping: not always the answer.']
 };
 const LEVEL_MILESTONE={15:'15 deaths here. Need a hint? Too bad.',30:'Hint: try the thing you refuse to try.',50:'50 on one level. The level is winning.'};
 const GENERIC=['Skill issue.','Again?','Have you tried not dying?',"Your keyboard is fine. It's you.",'So close. (Not really.)','That was a choice.'];
@@ -209,12 +261,17 @@ const sfx={
  slide:()=>tone(150,60,.2,'square',.05),
  tick:()=>tone(1300,900,.03,'square',.025),
  thunder:()=>{tone(90,30,.7,'sawtooth',.09);tone(60,25,.9,'square',.05,.08);},
+ sw:()=>{tone(520,260,.07,'square',.06);tone(260,520,.09,'square',.06,.07);},
+ eye:()=>{tone(220,110,.35,'sawtooth',.08);tone(110,70,.4,'square',.05,.04);},
+ warp:()=>{tone(1200,200,.28,'sine',.09);tone(200,900,.2,'triangle',.06,.2);},
+ unlock:()=>[659,784,1047].forEach((f,i)=>tone(f,f,.1,'square',.05,i*.07)),
  laugh:()=>[392,370,349,294].forEach((f,i)=>tone(f,f*.96,i===3?.7:.22,'triangle',.1,i*.27))
 };
 
 /* ================= INPUT ================= */
 const keys={l:false,r:false,j:false};
 let jumpPressed=false;
+const PER=9;
 const KEYMAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'j',ArrowUp:'j',KeyW:'j',KeyZ:'j',KeyK:'j'};
 addEventListener('keydown',e=>{
   audio();
@@ -224,8 +281,8 @@ addEventListener('keydown',e=>{
   if(mode==='title'){
     if(e.code==='ArrowLeft'||e.code==='KeyA'){sel=Math.max(0,sel-1);sfx.select();}
     if(e.code==='ArrowRight'||e.code==='KeyD'){sel=Math.min(maxSel(),sel+1);sfx.select();}
-    if((e.code==='ArrowUp'||e.code==='KeyW')&&sel>=6){sel-=6;sfx.select();}
-    if((e.code==='ArrowDown'||e.code==='KeyS')&&sel+6<=maxSel()){sel+=6;sfx.select();}
+    if((e.code==='ArrowUp'||e.code==='KeyW')&&sel>=PER){sel-=PER;sfx.select();}
+    if((e.code==='ArrowDown'||e.code==='KeyS')&&sel+PER<=maxSel()){sel+=PER;sfx.select();}
     const d=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if(d){const n=+d[1]-1;if(n<=maxSel())startLevel(n);}
     if(e.code==='Enter'||e.code==='Space')startLevel(sel);
@@ -277,6 +334,9 @@ const LEGS={
 const PSPR={};
 for(const n in LEGS){const s=sprite(BODY.concat(LEGS[n]),PPAL);PSPR[n]=[s,flipX(s)];}
 const BLOB=sprite(['...kkkkkk...','..kPPppppk..','.kPppppppppk','.kppwkpwkppk','kppppppppppk','kppppppppppk','.kppppppppk.','..kkkkkkkk..'],{k:'#4b2a7a',p:'#8e5bd6',P:'#b98cf0',w:'#ffffff'});
+const SBLOB=sprite(['..w...w...w.','..w...w...w.','...kkkkkk...','..kPPppppk..','.kPppppppppk','.kppwkpwkppk','kppppppppppk','kppppppppppk','.kppppppppk.','..kkkkkkkk..'],{k:'#5a1420',p:'#c93a3a',P:'#ef7d57',w:'#eef0f6'});
+const ESPR={};
+for(const n in PSPR)ESPR[n]=PSPR[n].map(c=>canvasOf(c.width,c.height,x=>{x.drawImage(c,0,0);x.globalCompositeOperation='source-in';R(x,'#24143a',0,0,c.width,c.height);x.globalCompositeOperation='source-over';R(x,'#ff3b3b',4,4,1,1);R(x,'#ff3b3b',7,4,1,1);}));
 const SKULL=sprite(['.wwwww.','wwwwwww','wkkwkkw','wkkwkkw','wwwkwww','.wwwww.','.w.w.w.'],{w:'#f3eaff',k:'#1b1b2f'});
 
 const TILES={};
@@ -313,6 +373,13 @@ function drawTile(g,ch,dx,dy,tx,ty,aboveCh){
       if(top)for(let i=0;i<16;i+=2){const yy=dy+3+Math.round(Math.sin(tick*.09+(dx+i)*.45));R(ctx,'#ffd23f',dx+i,yy,2,2);R(ctx,'#ff9b2f',dx+i,yy+2,2,1);}break;}
   }
 }
+const GATE={g:['#ff8a3d','#a8480f','#ffc48a'],G:['#2ec4b6','#126e66','#a6f2ea']};
+function drawGate(ch,x,y,sol){
+  const [base,dark,light]=GATE[ch];
+  if(sol){R(ctx,dark,x,y,16,16);R(ctx,base,x+1,y+1,14,14);R(ctx,light,x+1,y+1,14,1);R(ctx,light,x+1,y+1,1,14);
+    if(ch==='g'){R(ctx,dark,x+5,y+5,6,6);R(ctx,base,x+6,y+6,4,4);}else{R(ctx,dark,x+7,y+4,2,8);R(ctx,dark,x+4,y+7,8,2);}}
+  else{ctx.globalAlpha=.75;for(let i=0;i<16;i+=6){R(ctx,base,x+i,y,4,1);R(ctx,base,x+i,y+15,4,1);R(ctx,base,x,y+i,1,4);R(ctx,base,x+15,y+i,1,4);}ctx.globalAlpha=1;}
+}
 function drawDoor(e){
   const x=Math.round(e.x),y=Math.round(e.y);
   R(ctx,'#3d2614',x,y+1,16,31);R(ctx,'#3d2614',x+2,y,12,1);
@@ -326,6 +393,12 @@ function drawDoor(e){
     for(let i=0;i<4;i++){R(ctx,'#fff',x+3+i*3,y+9,2,3);R(ctx,'#fff',x+4+i*3,y+20,2,3);}
     R(ctx,'#e43b44',x+3,y+4,3,2);R(ctx,'#e43b44',x+10,y+4,3,2);
   }
+  if(e.kind==='lock'&&G.coinsLeft>0){
+    R(ctx,'#454b66',x+1,y+13,14,3);R(ctx,'#8b93af',x+1,y+13,14,1);
+    R(ctx,'#8b93af',x+6,y+9,4,1);R(ctx,'#8b93af',x+5,y+10,1,3);R(ctx,'#8b93af',x+10,y+10,1,3);
+    R(ctx,'#1b1b2f',x+4,y+12,8,8);R(ctx,'#ffd23f',x+5,y+13,6,6);R(ctx,'#1b1b2f',x+7,y+15,2,3);
+    R(ctx,'#c98a12',x-1,y-11,6,8);R(ctx,'#ffd23f',x,y-10,4,6);text('x'+G.coinsLeft,x+7,y-10,8,'#ffffff','left');
+  }
 }
 function drawSpikeball(x,y,eye){
   x=Math.round(x);y=Math.round(y);
@@ -336,14 +409,15 @@ function drawSpikeball(x,y,eye){
 
 /* ================= LEVEL STATE ================= */
 let G=null,mode='title',levelIdx=0,checkpoint=null,sel=0,deadT=0,winT=0,msg='',tick=0,winMsg='',prankT=0;
-let levelDeaths=0,levelPranks=0,marks=[],fakeCpHit=false;
+let levelDeaths=0,levelPranks=0,marks=[],fakeCpHit=false,SW=false;
 function rle(s){let out='',n='';for(const ch of s){if(ch>='0'&&ch<='9')n+=ch;else{out+=ch.repeat(n?+n:1);n='';}}return out;}
 function parse(L){const rows=[];for(let r=0;r<ROWS;r++){let s=L.rows[r]?rle(L.rows[r]):'';s=(s+'.'.repeat(L.w)).slice(0,L.w);rows.push([...s]);}return rows;}
 function maxSel(){return Math.min(save.unlocked,LEVELS.length)-1;}
 
 function loadLevel(i){
   const L=LEVELS[i],map=parse(L);
-  const g={L,idx:i,map,orig:parse(L),w:L.w,ents:[],parts:[],crumbles:[],ckeys:new Set(),vt:[],bumps:[],cam:0,reverse:false,wall:null,t:0,shake:0};
+  const g={L,idx:i,map,orig:parse(L),w:L.w,ents:[],parts:[],crumbles:[],ckeys:new Set(),vt:[],bumps:[],cam:0,reverse:false,wall:null,t:0,shake:0,sw:false,fa:0,ra:0,flipY:false,rot:false,trail:[],echoOn:false,echoPos:null,eye:null,coinsLeft:0,coinTotal:0};
+  SW=false;
   let start={x:2*T+3,y:11*T+2},target=null;const signs=[];
   for(let y=0;y<ROWS;y++)for(let x=0;x<g.w;x++){
     const ch=map[y][x],px=x*T,py=y*T;let keep=false;
@@ -365,6 +439,10 @@ function loadLevel(i){
       case 'q':g.ents.push({k:'flag',x:px,y:py,on:false,fake:true});break;
       case 'u':g.ents.push({k:'pspike',x:px,y:py,up:0,was:0});break;
       case 'Q':g.ents.push({k:'door',x:px,y:py-T,kind:'prank'});break;
+      case 'd':g.ents.push({k:'door',x:px,y:py-T,kind:'lock',open:false});g.hasLock=true;break;
+      case 'O':g.ents.push({k:'coin',x:px+4,y:py+3,cursed:true});break;
+      case 'E':g.ents.push({k:'blob',x:px+2,y:py+8,w:12,h:8,vx:-.55,vy:0,dead:0,spiky:true});break;
+      case 'b':g.ents.push({k:'btn',x:px,y:py,down:false});break;
       case 'v':g.vt.push([x,y]);keep=true;break;
       default:keep=true;
     }
@@ -384,6 +462,8 @@ function loadLevel(i){
   g.player={x:sp.x,y:sp.y,w:10,h:14,vx:0,vy:0,face:1,ground:false,coyote:0,buf:0,anim:0,springing:false};
   if(checkpoint)for(const e of g.ents)if(e.k==='flag'&&Math.abs(e.x+3-checkpoint.x)<20)e.on=true;
   if(L.chase)g.wall={x:sp.x-170,on:false,spawnX:sp.x};
+  if(g.hasLock)g.coinTotal=g.coinsLeft=g.ents.filter(e=>e.k==='coin'&&!e.cursed).length;
+  if(L.eye)g.eyeLen=L.eye.reduce((a,[c,o])=>a+c+o,0);
   g.cam=clampCam(g,g.player.x-W/2+40);
   G=g;
 }
@@ -397,7 +477,16 @@ function toTitle(){mode='title';sel=maxSel();}
 /* ================= PHYSICS ================= */
 const SOLID=new Set(['#','=','X','?','!','B','c','I','v','n','z','Z']);
 function tileAt(g,tx,ty){if(tx<0||tx>=g.w)return 'W';if(ty<0||ty>=ROWS)return '.';return g.map[ty][tx];}
-function solid(ch){return ch==='W'||SOLID.has(ch);}
+function solid(ch){return ch==='W'||SOLID.has(ch)||(ch==='g'&&!SW)||(ch==='G'&&SW);}
+const WARN=30,GRACE=10;
+function eyeState(g){
+  const E=g.L.eye;let t=g.t%g.eyeLen,k=0;
+  for(;k<E.length;k++){const [c,o]=E[k];
+    if(t<c){let safe=c-t;for(let j=k,n=0;E[j][1]===0&&n<E.length;n++){j=(j+1)%E.length;safe+=E[j][0];}
+      return {open:false,warn:c-t<=WARN,left:c-t,safe};}
+    t-=c;if(t<o)return {open:true,since:t,left:o-t,safe:0};t-=o;}
+  return {open:false,warn:false,left:1,safe:1};
+}
 function ov(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
 function prect(p){return {x:p.x+1,y:p.y+1,w:p.w-2,h:p.h-1};}
 
@@ -455,7 +544,7 @@ function die(cause){
   mode='dead';deadT=0;save.deaths++;levelDeaths++;persist();
   marks.push({x:p.x+p.w/2,y:Math.min(p.y+p.h/2,H-8)});if(marks.length>80)marks.shift();
   if(fakeCpHit&&!checkpoint)cause='decor';
-  fakeCpHit=false;
+  fakeCpHit=false;G.cause=cause;
   const list=MSG[cause]||GENERIC;
   msg=MILESTONE[save.deaths]||LEVEL_MILESTONE[levelDeaths]||(cause==='decor'||Math.random()<.72?list[(Math.random()*list.length)|0]:GENERIC[(Math.random()*GENERIC.length)|0]);
   sfx.die();G.shake=12;
@@ -490,8 +579,22 @@ function step(){
 function update(g){
   g.t++;
   if(g.L.update)g.L.update(g);
+  {const k=reduceMotion?1:.2;g.fa+=((g.flipY?1:0)-g.fa)*k;g.ra+=((g.rot?1:0)-g.ra)*k;if(Math.abs(g.fa-(g.flipY?1:0))<.01)g.fa=g.flipY?1:0;if(Math.abs(g.ra-(g.rot?1:0))<.01)g.ra=g.rot?1:0;}
   updatePlayer(g);
   const p=g.player,pr=prect(p),pcx=p.x+p.w/2;
+  // the eye: nothing may move while it is open
+  if(g.L.eye){const s=g.eye=eyeState(g);
+    if(s.warn&&(s.left===WARN||s.left===WARN/2))sfx.tick();
+    if(s.open&&s.since===0)sfx.eye();
+    if(s.open&&s.since>=GRACE&&(Math.abs(p.vx)>.25||!p.ground)){die('eye');return;}}
+  // the echo: your own moves, a moment later
+  if(g.L.echo){
+    if(!g.echoOn&&(p.vx!==0||g.jumped))g.echoOn=true;
+    if(g.echoOn){g.trail.push({x:p.x,y:p.y,f:p.face,fr:!p.ground?'run1':Math.abs(p.vx)>.3?((p.anim>>3)%2?'run1':'run2'):'idle'});
+      if(g.trail.length>800)g.trail.splice(0,400);
+      const q=g.echoPos=g.trail[g.trail.length-1-g.L.echo]||null;
+      if(q&&ov(pr,{x:q.x+2,y:q.y+2,w:6,h:11})){die('echo');return;}}}
+  if(g.hasLock)g.coinsLeft=g.ents.filter(e=>e.k==='coin'&&!e.cursed&&!e.gone).length;
   // ground that moves when you jump near it
   if(g.jumped)for(const gr of g.groups){if(gr.done)continue;
     const dx=Math.max(0,gr.minx*T-(p.x+p.w),p.x-(gr.maxx+1)*T),dy=Math.max(0,gr.miny*T-(p.y+p.h),p.y-(gr.maxy+1)*T);
@@ -506,11 +609,20 @@ function update(g){
     if(pcx>x*T-14&&pcx<x*T+T+14&&p.y>y*T){g.map[y][x]='.';g.ents.push({k:'fall',x:x*T,y:y*T,vy:3.5});}}
   for(const e of g.ents){if(e.gone)continue;
     switch(e.k){
-      case 'coin':if(ov(pr,{x:e.x,y:e.y,w:8,h:10})){e.gone=true;sfx.coin();g.parts.push({k:'spark',x:e.x+4,y:e.y+5,t:12});}break;
+      case 'coin':if(ov(pr,{x:e.x,y:e.y,w:8,h:10})){if(e.cursed){die('cursed');break;}e.gone=true;sfx.coin();g.parts.push({k:'spark',x:e.x+4,y:e.y+5,t:12});}break;
+      case 'btn':
+        if(!e.down&&ov(pr,{x:e.x+2,y:e.y+10,w:12,h:6})){e.down=true;g.sw=SW=!g.sw;sfx.sw();g.shake=5;
+          const x0=Math.floor(p.x/T),x1=Math.floor((p.x+p.w-.01)/T),y0=Math.floor(p.y/T),y1=Math.floor((p.y+p.h-.01)/T);
+          let crushed=false;for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const c=tileAt(g,tx,ty);if((c==='g'||c==='G')&&solid(c))crushed=true;}
+          if(crushed)die('crush');}
+        break;
       case 'door':
         if(e.kind==='exit'){if(ov(pr,{x:e.x+3,y:e.y+6,w:10,h:26}))win();}
         else if(e.kind==='mimic'){if(ov(pr,{x:e.x+2,y:e.y+4,w:12,h:28})){e.bite=1;die('mimic');}}
         else if(e.kind==='prank'){if(ov(pr,{x:e.x+3,y:e.y+6,w:10,h:26}))prank();}
+        else if(e.kind==='lock'){
+          if(g.coinsLeft===0&&!e.open){e.open=true;sfx.unlock();for(let i=0;i<10;i++)g.parts.push({k:'px',x:e.x+8,y:e.y+14,vx:(Math.random()-.5)*4,vy:-1-Math.random()*3,t:40,c:i%2?'#ffd23f':'#8b93af',g:.2});}
+          if(e.open&&ov(pr,{x:e.x+3,y:e.y+6,w:10,h:26}))win();}
         else if(e.kind==='run'){
           if(e.st===0&&e.target&&Math.abs(pcx-(e.x+8))<56&&Math.abs(p.y-(e.y+16))<48){e.st=1;e.fx=e.x;e.fy=e.y;e.t=0;sfx.door();}
           else if(e.st===1){e.t=Math.min(1,e.t+1/26);const q=e.t<.5?2*e.t*e.t:1-Math.pow(-2*e.t+2,2)/2;e.x=e.fx+(e.target.x-e.fx)*q;e.y=e.fy+(e.target.y-e.fy)*q-Math.sin(Math.PI*e.t)*34;if(e.t>=1)e.st=2;}
@@ -520,7 +632,8 @@ function update(g){
         if(e.dead){if(++e.dead>30)e.gone=true;break;}
         if(!e.awake){if(e.x<g.cam+W+16)e.awake=true;else break;}
         bodyMove(g,e);if(e.y>ROWS*T+20){e.gone=true;break;}
-        if(ov(pr,e)){if(p.vy>0&&p.y+p.h-p.vy<=e.y+5){e.dead=1;p.vy=-6;p.springing=true;sfx.stomp();}else die('blob');}
+        if(ov(pr,e)){const stomp=p.vy>0&&p.y+p.h-p.vy<=e.y+5;
+          if(stomp&&!e.spiky){e.dead=1;p.vy=-6;p.springing=true;sfx.stomp();}else die(e.spiky&&stomp?'spiky':'blob');}
         break;
       case 'hspike':
         if(!e.on&&Math.abs(pcx-(e.x+8))<22&&p.y+p.h>e.y-40&&p.y<e.y+T){e.on=true;sfx.pop();}
@@ -582,7 +695,9 @@ function update(g){
   // chasing wall
   if(g.wall&&mode==='play'){const w=g.wall;if(!w.on&&p.x>w.spawnX+40)w.on=true;if(w.on)w.x+=1.55;if(p.x<w.x+6)die('wall');}
   // falling off
-  if(mode==='play'&&p.y>ROWS*T+18){const tx=Math.floor((p.x+p.w/2)/T);const o=g.orig[12]&&g.orig[12][tx];die(o==='c'?'crumble':o==='f'?'fake':'fall');}
+  if(mode==='play'&&p.y>ROWS*T+18){const tx=Math.floor((p.x+p.w/2)/T);const o=g.orig[12]&&g.orig[12][tx];
+    if((g.L.wrap||[]).some(([a,b])=>tx>=a&&tx<=b)){p.y=-30;sfx.warp();for(let i=0;i<8;i++)g.parts.push({k:'px',x:p.x+5,y:4,vx:(Math.random()-.5)*3,vy:Math.random()*2,t:30,c:i%2?'#c9a0ff':'#ffffff',g:.1});}
+    else die(o==='c'?'crumble':o==='f'?'fake':'fall');}
   // camera
   const target=clampCam(g,p.x+p.w/2-W/2+p.face*24);
   g.cam+=(target-g.cam)*.12;
@@ -626,20 +741,28 @@ function drawGame(){
   const g=G;
   let sx=0,sy=0;if(g.shake>0&&!reduceMotion){sx=((Math.random()*5)|0)-2;sy=((Math.random()*5)|0)-2;}
   const cam=Math.round(g.cam);
+  const turned=g.fa>0||g.ra>0;
+  if(turned){R(ctx,'#1b1b2f',0,0,W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Math.PI*g.ra);ctx.scale(1,1-2*g.fa);ctx.translate(-W/2,-H/2);}
   drawSky(cam);
   ctx.save();ctx.translate(-cam+sx,sy);
   // tiles
   const x0=Math.max(0,Math.floor(cam/T)-1),x1=Math.min(g.w-1,Math.floor((cam+W)/T)+1);
-  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++){const ch=g.map[ty][tx];if(ch==='.'||ch==='i'||ch==='F')continue;
+  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++){const ch=g.map[ty][tx];if(ch==='.'||ch==='i'||ch==='F'||ch==='g'||ch==='G')continue;
     if(ch==='n'){const h=((tx*73)^(ty*151))&255;if((tick+h*7)%110<10){const sx2=tx*T+2+(h%11),sy2=ty*T+1+((h>>3)%3);R(ctx,'#dff3ff',sx2-1,sy2,3,1);R(ctx,'#dff3ff',sx2,sy2-1,1,3);R(ctx,'#ffffff',sx2,sy2,1,1);}continue;}
     let dx=tx*T,dy=ty*T;
     for(const b of g.bumps)if(b.tx===tx&&b.ty===ty)dy-=Math.round(Math.sin(b.t/8*Math.PI)*4);
     if(ch==='c'&&g.ckeys.has(tx+','+ty)){dx+=((tick>>1)%2)?1:-1;}
     drawTile(g,ch,dx,dy,tx,ty);}
+  // pits that lead somewhere sparkle
+  for(const [a,b] of (g.L.wrap||[])){R(ctx,'rgba(170,120,255,.16)',a*T,13*T+4,(b-a+1)*T,12);R(ctx,'rgba(170,120,255,.22)',a*T,13*T+11,(b-a+1)*T,5);
+   for(let i=0;i<6;i++){const n=tick+i*23,ph=n%60,k=Math.floor(n/60)*7+i*13;
+    if(ph<20){const px2=a*T+3+(k*29)%((b-a+1)*T-6),py2=12*T+5+(k*17)%24,c=ph<8?'#ffffff':'#c9a0ff';R(ctx,c,px2-1,py2,3,1);R(ctx,c,px2,py2-1,1,3);}}}
   // where you died before
   ctx.globalAlpha=.4;for(const m of marks)ctx.drawImage(SKULL,Math.round(m.x)-3,Math.round(m.y)-3);ctx.globalAlpha=1;
   // entities
   for(const e of g.ents)drawEnt(g,e);
+  // the echo
+  if(g.echoPos){const q=g.echoPos;ctx.globalAlpha=(tick>>1)%8?0.88:0.6;ctx.drawImage(ESPR[q.fr][q.f<0?1:0],Math.round(q.x)-1,Math.round(q.y));ctx.globalAlpha=1;}
   // player
   if(mode!=='dead'){const p=g.player;const fr=!p.ground?'run1':Math.abs(p.vx)>.3?((p.anim>>3)%2?'run1':'run2'):'idle';
     ctx.drawImage(PSPR[fr][p.face<0?1:0],Math.round(p.x)-1,Math.round(p.y));
@@ -651,19 +774,23 @@ function drawGame(){
     else if(q.k==='px')R(ctx,q.c,Math.round(q.x),Math.round(q.y),2,2);
     else if(q.k==='deb')R(ctx,q.c,Math.round(q.x),Math.round(q.y),4,4);}
   // fake bricks are drawn in front, so whatever hides behind them stays hidden
-  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++)if(g.map[ty][tx]==='F')ctx.drawImage(TILES.brickF,tx*T,ty*T);
+  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++){const ch=g.map[ty][tx];
+    if(ch==='F')ctx.drawImage(TILES.brickF,tx*T,ty*T);
+    else if(ch==='g'||ch==='G')drawGate(ch,tx*T,ty*T,solid(ch));}
   // chasing wall
   if(g.wall){const wx=Math.round(g.wall.x);if(wx>cam-40){R(ctx,'#2b1a2e',cam-10,0,wx-cam+10,H);R(ctx,'#4a1f33',wx-6,0,6,H);
     for(let y=((tick*2)%16)-16;y<H;y+=16){for(let r=0;r<8;r++){const hw=8-r;R(ctx,r<2?'#ffffff':'#d9dde8',wx+r,y+8-hw/2,1,hw);}}
     R(ctx,'#e43b44',wx-14,20+((tick>>3)%2),4,4);R(ctx,'#e43b44',wx-14,H-60,4,4);}}
   ctx.restore();
+  if(turned)ctx.restore();
   if(g.L.dark)drawDark(g,cam);
+  if(g.eye)drawEye(g);
   drawHUD(g);
   // sign text
   const p=g.player;
   for(const e of g.ents)if(e.k==='sign'&&Math.abs(p.x+5-(e.x+8))<40&&Math.abs(p.y-e.y)<40){
     const txt=Array.isArray(e.text)?e.text[Math.min(levelDeaths+2*levelPranks,e.text.length-1)]:e.text;
-    const lines=wrap(txt,32),bw=Math.min(W-24,Math.max(...lines.map(l=>l.length))*8+20),bh=lines.length*12+14,bx=(W-bw)/2,by=24;
+    const lines=wrap(txt,32),bw=Math.min(W-24,Math.max(...lines.map(l=>l.length))*8+20),bh=lines.length*12+14,bx=(W-bw)/2,by=g.L.eye?58:24;
     R(ctx,'#1b1b2f',bx-2,by-2,bw+4,bh+4);R(ctx,'#fff8e7',bx,by,bw,bh);R(ctx,'#e9dcc0',bx,by+bh-3,bw,3);
     lines.forEach((l,n)=>text(l,W/2,by+8+n*12,8,'#3d2614','center',null));}
   if(mode==='dead')drawDeath();
@@ -678,10 +805,13 @@ function drawEnt(g,e){
   switch(e.k){
     case 'door':drawDoor(e);break;
     case 'sign':R(ctx,'#5a3a22',e.x+7,e.y+8,2,8);R(ctx,'#5a3a22',e.x,e.y+1,16,9);R(ctx,'#d9a066',e.x+1,e.y+2,14,7);R(ctx,'#8f563b',e.x+3,e.y+4,10,1);R(ctx,'#8f563b',e.x+3,e.y+6,7,1);break;
-    case 'coin':{const f=[8,6,2,6][(tick>>3)%4],cx=e.x+4;R(ctx,'#c98a12',cx-f/2,e.y,f,10);if(f>2){R(ctx,'#ffd23f',cx-f/2+1,e.y+1,f-2,8);R(ctx,'#fff4a8',cx-f/2+1,e.y+1,1,4);}break;}
+    case 'coin':{const f=[8,6,2,6][(tick>>3)%4],cx=e.x+4,c=e.cursed?['#6f7d12','#c9d83a','#eef59a']:['#c98a12','#ffd23f','#fff4a8'];
+      R(ctx,c[0],cx-f/2,e.y,f,10);if(f>2){R(ctx,c[1],cx-f/2+1,e.y+1,f-2,8);R(ctx,c[2],cx-f/2+1,e.y+1,1,4);if(e.cursed&&f>6){R(ctx,c[0],cx-2,e.y+3,1,2);R(ctx,c[0],cx+1,e.y+3,1,2);R(ctx,c[0],cx-2,e.y+7,4,1);}}break;}
+    case 'btn':R(ctx,'#454b66',e.x+2,e.y+14,12,2);R(ctx,'#8b93af',e.x+2,e.y+14,12,1);
+      if(e.down)R(ctx,'#a22633',e.x+4,e.y+13,8,1);else{R(ctx,'#a22633',e.x+4,e.y+10,8,4);R(ctx,'#e43b44',e.x+4,e.y+10,8,3);R(ctx,'#ff8f8f',e.x+5,e.y+10,3,1);}break;
     case 'blob':{const x=Math.round(e.x),y=Math.round(e.y);
       if(e.dead){R(ctx,'#4b2a7a',x,y+5,12,3);R(ctx,'#8e5bd6',x+1,y+5,10,2);}
-      else{const bob=(tick>>3)%2;ctx.save();if(e.vx>0){ctx.translate(x*2+12,0);ctx.scale(-1,1);}ctx.drawImage(BLOB,x,y-bob,12,8+bob);ctx.restore();}break;}
+      else{const bob=(tick>>3)%2;ctx.save();if(e.vx>0){ctx.translate(x*2+12,0);ctx.scale(-1,1);}if(e.spiky)ctx.drawImage(SBLOB,x,y-2-bob,12,10+bob);else ctx.drawImage(BLOB,x,y-bob,12,8+bob);ctx.restore();}break;}
     case 'slab':for(const [x,y,ch] of e.tiles){const above=e.tiles.some(t=>t[0]===x&&t[1]===y-1)?'z':'.';drawTile(g,ch,Math.round(x*T+e.ox),Math.round(y*T+e.oy),x,y,above);}break;
     case 'pspike':
     case 'hspike':if(e.up>0){const h=Math.round(e.up*8);ctx.drawImage(TILES.spike,0,8,16,h,e.x,e.y+16-h,16,h);}break;
@@ -710,10 +840,26 @@ function drawDark(g,cam){
     else if(e.k==='sign')hole(e.x+8,e.y+5,14,.7);}
   ctx.drawImage(DK,0,0,W,H);
 }
+function drawEye(g){
+  const s=g.eye,cx=W/2+(s.warn&&!reduceMotion?(((tick>>1)%2)?1:-1):0),cy=35;
+  if(s.open){
+    const a=Math.min(1,s.since/GRACE);
+    R(ctx,`rgba(228,59,68,${.13*a})`,0,14,W,H-14);R(ctx,'#e43b44',0,14,W,2);R(ctx,'#e43b44',0,H-2,W,2);R(ctx,'#e43b44',0,14,2,H-14);R(ctx,'#e43b44',W-2,14,2,H-14);
+    R(ctx,'#1b1b2f',cx-25,cy-6,50,12);R(ctx,'#1b1b2f',cx-21,cy-10,42,20);R(ctx,'#1b1b2f',cx-15,cy-13,30,26);
+    R(ctx,'#ffffff',cx-23,cy-4,46,8);R(ctx,'#ffffff',cx-19,cy-8,38,16);R(ctx,'#ffffff',cx-13,cy-11,26,22);
+    const p=g.player,dx=Math.max(-9,Math.min(9,Math.round((p.x+5-g.cam-cx)/12))),dy=3;
+    R(ctx,'#a22633',cx+dx-7,cy+dy-7,14,14);R(ctx,'#e43b44',cx+dx-6,cy+dy-6,12,12);R(ctx,'#1b1b2f',cx+dx-3,cy+dy-3,6,6);R(ctx,'#ffffff',cx+dx-5,cy+dy-5,2,2);
+  }else{
+    R(ctx,'#1b1b2f',cx-25,cy-3,50,7);R(ctx,'#3a2f52',cx-23,cy-2,46,5);R(ctx,'#1b1b2f',cx-21,cy,42,1);
+    for(let i=-2;i<=2;i++)R(ctx,'#1b1b2f',cx+i*9-1,cy+4,2,3);
+    if(s.warn&&(tick>>2)%2)R(ctx,'#e43b44',cx-17,cy,34,1);
+  }
+}
 function drawHUD(g){
   R(ctx,'rgba(27,27,47,.72)',0,0,W,14);
   text((g.idx+1)+'. '+g.L.name.toUpperCase(),6,3,8,'#f3eaff','left',null);
   const s=String(save.deaths);ctx.drawImage(SKULL,W-14-s.length*8,3);text(s,W-6,3,8,'#ffd23f','right',null);
+  if(g.coinTotal){const xr=W-26-s.length*8,c=(g.coinTotal-g.coinsLeft)+'/'+g.coinTotal;text(c,xr,3,8,'#ffffff','right',null);R(ctx,'#c98a12',xr-c.length*8-9,2,6,9);R(ctx,'#ffd23f',xr-c.length*8-8,3,4,7);}
 }
 function drawDeath(){
   const a=Math.min(1,deadT/10);ctx.fillStyle=`rgba(40,8,20,${.55*a})`;ctx.fillRect(0,0,W,H);
@@ -722,7 +868,7 @@ function drawDeath(){
   lines.forEach((l,n)=>text(l,W/2,y0+10+n*12,8,'#f3eaff','center'));
   if(deadT>14&&(tick>>4)%2)text('press jump',W/2,y0+22+lines.length*12,8,'#a99cc6','center');
 }
-function levelBox(i){const row=Math.floor(i/6),col=i%6;return {x:(W-196)/2+col*34,y:100+row*28,w:26,h:22};}
+function levelBox(i){const row=Math.floor(i/PER),col=i%PER;return {x:(W-246)/2+col*28,y:100+row*28,w:22,h:22};}
 function drawTitle(){
   drawSky(tick*.5);
   for(let x=0;x<W;x+=T){ctx.drawImage(TILES.grass0,x,H-32);ctx.drawImage(TILES.dirt1,x,H-16);}
@@ -745,7 +891,7 @@ function drawEnd(){
   text('(no more doors, promise)',W/2,76,8,'#f3eaff','center');
   text('TOTAL DEATHS: '+save.deaths,W/2,96,8,'#e43b44','center');
   text('TIMES PRANKED: '+(save.pranks||0),W/2,110,8,'#ffd23f','center');
-  const d=save.deaths,rank=d<60?'Suspiciously good. Cheater?':d<160?'Respectable rage.':d<400?'Certified rage quitter (who did not quit).':'Please go outside.';
+  const d=save.deaths,rank=d<90?'Suspiciously good. Cheater?':d<240?'Respectable rage.':d<600?'Certified rage quitter (who did not quit).':'Please go outside.';
   wrap(rank,40).forEach((l,n)=>text(l,W/2,130+n*12,8,'#f3eaff','center'));
   if((tick>>5)%2)text('PRESS ENTER OR TAP',W/2,170,8,'#ffffff','center');
 }
@@ -766,7 +912,7 @@ function frame(now){
 toTitle();
 if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
 requestAnimationFrame(frame);
-window.__TI={get G(){return G;},get mode(){return mode;},start:startLevel,levels:LEVELS,keys,tick(){step();jumpPressed=false;},press(){jumpPressed=true;},get msg(){return msg;}};
+window.__TI={get G(){return G;},get mode(){return mode;},start:startLevel,levels:LEVELS,keys,tick(){step();jumpPressed=false;},press(){jumpPressed=true;},get msg(){return msg;},eye(){return G&&G.L.eye?eyeState(G):null;}};
 }
 </script>
 </body>

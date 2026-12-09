@@ -2,7 +2,7 @@
 
 A pixel-art ragebait platformer that runs in the browser. Open `index.html` to play. There is nothing to install.
 
-Twelve short levels, each built around lies you only learn by dying:
+Eighteen short levels, each built around lies you only learn by dying:
 
 1. **Totally Normal Level:** the floor gives way before the exit, and the door runs away.
 2. **Mind Your Head:** a "coin" block fires a spikeball that follows you. An invisible block punishes holding jump. Spikes pop out of flat ground, and the "EXIT" door has teeth.
@@ -16,6 +16,12 @@ Twelve short levels, each built around lies you only learn by dying:
 10. **Every. Single. Jump.:** ten jumps, and each one has its own trick.
 11. **Lights Out:** it's pitch dark apart from occasional lightning. Glowing coins lie, and you can hear the spikes click.
 12. **Run. Again.:** the wall is back, and this time the new tricks come with it.
+13. **Greed:** the door stays locked until you hold every coin. Each coin sits on its own trap, and the greenish ones are not coins.
+14. **Do Not Press:** buttons swap which blocks are solid. The signs lie about which ones to press, and one button hides inside a wall that closes on you.
+15. **Upside Down:** the picture flips, rotates and mirrors as you go. The controls never change.
+16. **The Pit:** one pit kills you, the sparkling ones drop you back in from the sky. The exit runs somewhere you can only reach by falling.
+17. **Red Light:** an eye opens on a rhythm. Anything moving while it watches dies, and some of its warnings are fake.
+18. **Echo:** a shadow repeats everything you did a moment ago. Touch it and you die, and the key is at the far end of the level.
 
 Skulls mark where you died before. Some signs change what they say the more you fail.
 
