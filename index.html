@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trust Issues</title>
-<meta name="claude:search" content="Trust Issues is a pixel-art troll platformer played in the browser. You run and jump through six short levels full of collapsing floors, hidden spikes, doors that run away or bite, invisible blocks and lying signs, dying over and over until you work out each trick. It is a rage game in the style of trap-filled kaizo platformers, with a death counter and taunting death messages.">
+<meta name="claude:search" content="Trust Issues is a pixel-art troll platformer played in the browser. You run and jump through twelve short levels full of collapsing floors, hidden spikes, doors that run away or bite, invisible floors, fake spikes, ground that moves when you jump, fake exits, a lights-out level and lying signs, dying over and over until you work out each trick. It is a rage game in the style of trap-filled kaizo platformers, with a death counter and taunting death messages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -66,7 +66,12 @@ let S=1;
    i  invisible block (only from below) v  stone that falls on you   ^  spike   V  ceiling spike
    L  lava   h  hidden spike   M  sliding spike   m  pit lurker   e  blob   o  coin
    s  spring  j  super spring (looks the same)   T  sign   p  checkpoint
-   P  start   D  exit door   K  door with teeth   R  door that runs to r */
+   P  start   D  exit door   K  door with teeth   R  door that runs to r
+   n  invisible floor (solid, twinkles now and then)   w  fake spike (harmless)
+   z  ground / Z  brick that moves when you jump near it ("shifts": one [dx,dy] per group, left to right)
+   u  spike that pops up and down on a timer   q  fake checkpoint   Q  door that only pretends to be the exit
+   Options: dark (lights out), chase (spike wall), fill [[x,y,tile]] (a tile drawn over an entity).
+   A sign's text can be a list: later lines show up after you fail more. */
 const LEVELS=[
 {name:'Totally Normal Level',w:52,rows:{
   8:'9.3o34.r',
@@ -74,7 +79,7 @@ const LEVELS=[
   11:'2.P.T14.e8.T11.R',
   12:'22#2.7#3c18#',
   13:'22#2.7#3c18#'},
- signs:['Welcome! Arrows to move, SPACE to jump. Reach the door. Easy.','Almost there! Totally safe from here :)']},
+ signs:[['Welcome! Arrows to move, SPACE to jump. Reach the door. Easy.','Welcome back!','Oh. You again.','Still on level 1? Wow.'],'Almost there! Totally safe from here :)']},
 {name:'Mind Your Head',w:64,rows:{
   6:'15.4i',
   9:'7.?3.!',
@@ -112,7 +117,50 @@ const LEVELS=[
   11:'2.P.T12.2h9.e7.p21.M17.3o5.h14.R',
   12:'10#3.10#3c5#3.27#3L12#3f12#2.17#',
   13:'10#3.10#3c5#3.27#3L12#3f12#2.17#'},
- signs:["Don't look back."]}
+ signs:["Don't look back."]},
+{name:'Leap of Faith',w:58,rows:{
+  6:'26.4i',
+  9:'24.2=4.2=9.5n',
+  11:'2.P.T13.T7.6w2^4.T11.h3.D',
+  12:'10#3n.2n25#5F12#',
+  13:'10#6.25#5.12#'},
+ signs:[["Rule #1: only trust what you can't see.","Rule #1: only trust what you CAN'T see.",'Still trusting your eyes?','Watch the air. It twinkles.'],'Spikes hurt. Probably.','Bridge ahead. 100% real.']},
+{name:'Bait and Switch',w:60,shifts:[[2,0],[0,5],[-3,0],[0,5]],rows:{
+  11:'2.P.T17.w3.q13.p8.e3.h2.D',
+  12:'8#.3z3.4#7z2#3.3z2=2.6#7Z9#',
+  13:'8#.3z3.4#7z2#3.3z4.6#7.9#'},
+ signs:[['No sudden moves.','Seriously. No sudden moves.','The ground watches you jump.','Jumping makes things move. Walking does not.']]},
+{name:'Just Kidding',w:52,shifts:[[0,5]],fill:[[1,11,'F']],rows:{
+  7:'4=',8:'4F',9:'4F',10:'4F',
+  11:'FD2F2.PT2.h19.w11.M.T3.Q',
+  12:'13#3.5#3c4#5z19#',
+  13:'13#.m.5#3c4#5z19#'},
+ signs:[['EXIT this way →','EXIT this way →','EXIT this way →','Still going right? Bold.','The exit is never where the sign points.','Did you check behind you?'],'THE EXIT. For real this time.']},
+{name:'Every. Single. Jump.',w:108,shifts:[[2,0],[0,5]],rows:{
+  1:'50.8V',
+  5:'56.2=',
+  6:'8.4i44.2=',
+  7:'56.2=',
+  8:'56.2=36.v',
+  9:'56.2=',10:'56.2=',
+  11:'2.P.T37.4w2^.pT.s2.j2=25.w13.h2.K2.D',
+  12:'9#2.4#.3z3.4#3.3#6n2f24#L3cL3cL3c2L3#5z4#2.16#',
+  13:'9#2.4#.3z3.4#.m.3#6.2f24#14L3#5z4#2.16#'},
+ signs:[['Every jump here has a trick. Good luck.','Every. Single. Jump.','Told you.','Each death teaches one trick. Probably.'],'Springs again? You know the drill.']},
+{name:'Lights Out',w:72,dark:true,rows:{
+  8:'27.v',
+  10:'45.2=',
+  11:'2.P.T13.h2.5o10.e4.2=9.3u9.K3.D',
+  12:'7#3.4#2.6#3f5#3.6#9.8#2.14#',
+  13:'7#3.4#2.6#3f5#.m.6#9.8#2.14#'},
+ signs:[['Who turned off the lights?','Wait for the lightning. Memorize.','Coins glow. Coins lie.','Listen to the spikes. They click.']]},
+{name:'Run. Again.',w:120,chase:true,shifts:[[0,5],[2,0]],rows:{
+  8:'114.r',
+  9:'112.5=',
+  11:'2.P.T13.w16.3u4.p39.M6.2h5.3o5.K3.R',
+  12:'10#3.3#5z4#3n.3n16#2L2c2L2c2L7#.3z3.11#2.11#3f21#',
+  13:'10#3.3#5z4#7.16#10L7#.3z3.11#2.11#3f21#'},
+ signs:[['You know what to do.','RUN.','Faster.','Walk through what looks scary. Jump what looks safe.']]}
 ];
 
 const MSG={
@@ -129,14 +177,16 @@ const MSG={
  slider:['It came right at you. Rude.','Spikes can move, apparently.'],
  lava:['Hot. Very hot.','The floor is lava. Literally.'],
  wall:['I said RUN.','It was right behind you.'],
- spring:['Too much bounce.','The ceiling says hi.']
+ spring:['Too much bounce.','The ceiling says hi.'],
+ decor:['That checkpoint was decorative.','Checkpoint? What checkpoint?']
 };
+const LEVEL_MILESTONE={15:'15 deaths here. Need a hint? Too bad.',30:'Hint: try the thing you refuse to try.',50:'50 on one level. The level is winning.'};
 const GENERIC=['Skill issue.','Again?','Have you tried not dying?',"Your keyboard is fine. It's you.",'So close. (Not really.)','That was a choice.'];
 const MILESTONE={10:'Double digits! Proud of you.',25:'25 deaths. Hydrate.',50:'50. Maybe take a walk.',100:'100 deaths. Seek help.',200:'200. This is your life now.'};
 
 /* ================= SAVE ================= */
 const SAVE_KEY='trust-issues-v1';
-let save={deaths:0,unlocked:1};
+let save={deaths:0,unlocked:1,pranks:0};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==='object')save=Object.assign(save,s);}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 
@@ -155,7 +205,11 @@ const sfx={
  pop:()=>tone(900,300,.08,'square',.05),
  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.15,'square',.06,i*.1)),
  door:()=>tone(300,900,.3,'triangle',.08),
- select:()=>tone(660,660,.05,'square',.04)
+ select:()=>tone(660,660,.05,'square',.04),
+ slide:()=>tone(150,60,.2,'square',.05),
+ tick:()=>tone(1300,900,.03,'square',.025),
+ thunder:()=>{tone(90,30,.7,'sawtooth',.09);tone(60,25,.9,'square',.05,.08);},
+ laugh:()=>[392,370,349,294].forEach((f,i)=>tone(f,f*.96,i===3?.7:.22,'triangle',.1,i*.27))
 };
 
 /* ================= INPUT ================= */
@@ -170,6 +224,8 @@ addEventListener('keydown',e=>{
   if(mode==='title'){
     if(e.code==='ArrowLeft'||e.code==='KeyA'){sel=Math.max(0,sel-1);sfx.select();}
     if(e.code==='ArrowRight'||e.code==='KeyD'){sel=Math.min(maxSel(),sel+1);sfx.select();}
+    if((e.code==='ArrowUp'||e.code==='KeyW')&&sel>=6){sel-=6;sfx.select();}
+    if((e.code==='ArrowDown'||e.code==='KeyS')&&sel+6<=maxSel()){sel+=6;sfx.select();}
     const d=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if(d){const n=+d[1]-1;if(n<=maxSel())startLevel(n);}
     if(e.code==='Enter'||e.code==='Space')startLevel(sel);
@@ -241,17 +297,17 @@ function tile(fn){return canvasOf(T,T,fn);}
   TILES.spike=tile(x=>{for(let s=0;s<2;s++){const ox=s*8;for(let r=0;r<8;r++){const hw=Math.ceil((r+1)/2);R(x,'#eef0f6',ox+4-hw,8+r,hw,1);R(x,'#8e94ad',ox+4,8+r,hw,1);}}R(x,'#5c6280',0,15,16,1);});
   TILES.spikeD=tile(x=>{x.translate(0,16);x.scale(1,-1);x.drawImage(TILES.spike,0,0);});
 })();
-const GROUNDISH=new Set(['#','c','f']);
+const GROUNDISH=new Set(['#','c','f','z']);
 
-function drawTile(g,ch,dx,dy,tx,ty){
+function drawTile(g,ch,dx,dy,tx,ty,aboveCh){
   switch(ch){
-    case '#':case 'c':case 'f':{const v=(tx*7+ty*13)%3;const above=ty>0?g.map[ty-1][tx]:'.';ctx.drawImage(TILES[(GROUNDISH.has(above)?'dirt':'grass')+v],dx,dy);break;}
-    case '=':ctx.drawImage(TILES.brick,dx,dy);break;
+    case '#':case 'c':case 'f':case 'z':{const v=(tx*7+ty*13)%3;const above=aboveCh!==undefined?aboveCh:ty>0?g.map[ty-1][tx]:'.';ctx.drawImage(TILES[(GROUNDISH.has(above)?'dirt':'grass')+v],dx,dy);break;}
+    case '=':case 'Z':ctx.drawImage(TILES.brick,dx,dy);break;
     case 'F':ctx.drawImage(TILES.brickF,dx,dy);break;
     case 'X':case 'v':case 'I':ctx.drawImage(TILES.stone,dx,dy);break;
     case '?':case '!':ctx.drawImage(TILES.q,dx,dy);break;
     case 'B':ctx.drawImage(TILES.used,dx,dy);break;
-    case '^':ctx.drawImage(TILES.spike,dx,dy);break;
+    case '^':case 'w':ctx.drawImage(TILES.spike,dx,dy);break;
     case 'V':ctx.drawImage(TILES.spikeD,dx,dy);break;
     case 'L':{const top=ty===0||g.map[ty-1][tx]!=='L';R(ctx,'#ff6a1f',dx,dy+(top?4:0),16,top?12:16);R(ctx,'#c93a12',dx+((tx*5)%11),dy+10,3,2);
       if(top)for(let i=0;i<16;i+=2){const yy=dy+3+Math.round(Math.sin(tick*.09+(dx+i)*.45));R(ctx,'#ffd23f',dx+i,yy,2,2);R(ctx,'#ff9b2f',dx+i,yy+2,2,1);}break;}
@@ -279,7 +335,8 @@ function drawSpikeball(x,y,eye){
 }
 
 /* ================= LEVEL STATE ================= */
-let G=null,mode='title',levelIdx=0,checkpoint=null,sel=0,deadT=0,winT=0,msg='',tick=0,winMsg='';
+let G=null,mode='title',levelIdx=0,checkpoint=null,sel=0,deadT=0,winT=0,msg='',tick=0,winMsg='',prankT=0;
+let levelDeaths=0,levelPranks=0,marks=[],fakeCpHit=false;
 function rle(s){let out='',n='';for(const ch of s){if(ch>='0'&&ch<='9')n+=ch;else{out+=ch.repeat(n?+n:1);n='';}}return out;}
 function parse(L){const rows=[];for(let r=0;r<ROWS;r++){let s=L.rows[r]?rle(L.rows[r]):'';s=(s+'.'.repeat(L.w)).slice(0,L.w);rows.push([...s]);}return rows;}
 function maxSel(){return Math.min(save.unlocked,LEVELS.length)-1;}
@@ -305,11 +362,22 @@ function loadLevel(i){
       case 's':g.ents.push({k:'spring',x:px,y:py,pow:10.5,sq:0});break;
       case 'j':g.ents.push({k:'spring',x:px,y:py,pow:17,sq:0});break;
       case 'p':g.ents.push({k:'flag',x:px,y:py,on:false});break;
+      case 'q':g.ents.push({k:'flag',x:px,y:py,on:false,fake:true});break;
+      case 'u':g.ents.push({k:'pspike',x:px,y:py,up:0,was:0});break;
+      case 'Q':g.ents.push({k:'door',x:px,y:py-T,kind:'prank'});break;
       case 'v':g.vt.push([x,y]);keep=true;break;
       default:keep=true;
     }
     if(!keep)map[y][x]='.';
   }
+  for(const [x,y,ch] of (L.fill||[]))map[y][x]=ch;
+  g.groups=[];
+  {const seen=new Set();
+   for(let x=0;x<g.w;x++)for(let y=0;y<ROWS;y++){const ch=map[y][x];if((ch!=='z'&&ch!=='Z')||seen.has(x+','+y))continue;
+     const tiles=[],st=[[x,y]];
+     while(st.length){const [a,b]=st.pop(),k=a+','+b;if(seen.has(k))continue;const c=tileAt(g,a,b);if(c!=='z'&&c!=='Z')continue;seen.add(k);tiles.push([a,b,c]);st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1]);}
+     const xs=tiles.map(t=>t[0]),ys=tiles.map(t=>t[1]);
+     g.groups.push({tiles,minx:Math.min(...xs),maxx:Math.max(...xs),miny:Math.min(...ys),maxy:Math.max(...ys),shift:(L.shifts||[])[g.groups.length]||[0,5],done:false});}}
   signs.sort((a,b)=>a.x-b.x).forEach((s,n)=>{s.text=(L.signs||[])[n]||'...';g.ents.push(s);});
   for(const e of g.ents)if(e.k==='door'&&e.kind==='run')e.target=target;
   const sp=checkpoint||start;
@@ -320,13 +388,14 @@ function loadLevel(i){
   G=g;
 }
 function clampCam(g,c){return Math.max(0,Math.min(g.w*T-W,c));}
-function startLevel(i){levelIdx=i;checkpoint=null;loadLevel(i);mode='play';jumpPressed=false;sfx.select();}
+function resetLevelStats(){levelDeaths=0;levelPranks=0;marks=[];fakeCpHit=false;}
+function startLevel(i){levelIdx=i;checkpoint=null;resetLevelStats();loadLevel(i);mode='play';jumpPressed=false;sfx.select();}
 function respawn(){loadLevel(levelIdx);mode='play';jumpPressed=false;}
 function restart(){if(mode==='play'||mode==='dead')respawn();}
 function toTitle(){mode='title';sel=maxSel();}
 
 /* ================= PHYSICS ================= */
-const SOLID=new Set(['#','=','X','?','!','B','c','I','v']);
+const SOLID=new Set(['#','=','X','?','!','B','c','I','v','n','z','Z']);
 function tileAt(g,tx,ty){if(tx<0||tx>=g.w)return 'W';if(ty<0||ty>=ROWS)return '.';return g.map[ty][tx];}
 function solid(ch){return ch==='W'||SOLID.has(ch);}
 function ov(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
@@ -334,6 +403,7 @@ function prect(p){return {x:p.x+1,y:p.y+1,w:p.w-2,h:p.h-1};}
 
 function updatePlayer(g){
   const p=g.player;
+  g.jumped=false;
   let dir=(keys.r?1:0)-(keys.l?1:0);
   if(g.reverse)dir=-dir;
   const acc=p.ground?.38:.26,max=2.2;
@@ -341,7 +411,7 @@ function updatePlayer(g){
   else{p.vx*=p.ground?.7:.93;if(Math.abs(p.vx)<.08)p.vx=0;}
   if(jumpPressed)p.buf=7;
   if(p.ground)p.coyote=6;else if(p.coyote>0)p.coyote--;
-  if(p.buf>0&&p.coyote>0){p.vy=-7.6;p.buf=0;p.coyote=0;p.ground=false;p.springing=false;sfx.jump();}
+  if(p.buf>0&&p.coyote>0){p.vy=-7.6;p.buf=0;p.coyote=0;p.ground=false;p.springing=false;g.jumped=true;sfx.jump();}
   if(p.buf>0)p.buf--;
   if(p.vy>=0)p.springing=false;
   p.vy+=(p.vy<0&&(keys.j||p.springing))?.42:.9;
@@ -375,16 +445,19 @@ function crumble(g,tx,ty){
   if(g.ckeys.has(tx+','+ty))return;
   const st=[[tx,ty]],tiles=[];
   while(st.length){const [x,y]=st.pop(),k=x+','+y;if(g.ckeys.has(k)||tileAt(g,x,y)!=='c')continue;g.ckeys.add(k);tiles.push([x,y]);st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
-  g.crumbles.push({tiles,t:9});sfx.crumble();
+  g.crumbles.push({tiles,t:14});sfx.crumble();
 }
 
 /* ================= DEATH / WIN ================= */
 function die(cause){
   if(mode!=='play')return;
   const p=G.player;
-  mode='dead';deadT=0;save.deaths++;persist();
+  mode='dead';deadT=0;save.deaths++;levelDeaths++;persist();
+  marks.push({x:p.x+p.w/2,y:Math.min(p.y+p.h/2,H-8)});if(marks.length>80)marks.shift();
+  if(fakeCpHit&&!checkpoint)cause='decor';
+  fakeCpHit=false;
   const list=MSG[cause]||GENERIC;
-  msg=MILESTONE[save.deaths]||(Math.random()<.72?list[(Math.random()*list.length)|0]:GENERIC[(Math.random()*GENERIC.length)|0]);
+  msg=MILESTONE[save.deaths]||LEVEL_MILESTONE[levelDeaths]||(cause==='decor'||Math.random()<.72?list[(Math.random()*list.length)|0]:GENERIC[(Math.random()*GENERIC.length)|0]);
   sfx.die();G.shake=12;
   const cx=p.x+p.w/2,cy=Math.min(p.y+p.h/2,H-4);
   const cols=['#e43b44','#a22633','#f7c59f','#3a4466','#1b1b2f'];
@@ -394,11 +467,17 @@ function win(){
   if(mode!=='play')return;
   mode='win';winT=0;sfx.win();
   save.unlocked=Math.max(save.unlocked,Math.min(LEVELS.length,levelIdx+2));persist();
-  winMsg=['NICE.','...wait, really?','Lucky.','Fine. You win. This time.','OK that one was fair.','...'][levelIdx%6];
+  winMsg=['NICE.','...wait, really?','Lucky.','Fine. You win. This time.','OK that one was fair.','...','Huh.','Not bad.','Was that on purpose?','Unbelievable.','How?','...'][levelIdx%12];
   const p=G.player;
   for(let i=0;i<30;i++)G.parts.push({k:'px',x:p.x+5,y:p.y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*4,t:70,c:['#ffd23f','#5ec639','#78c8ff','#e43b44'][i%4],g:.15});
 }
-function nextLevel(){levelIdx++;checkpoint=null;if(levelIdx>=LEVELS.length){mode='end';return;}loadLevel(levelIdx);mode='play';}
+function prank(){
+  if(mode!=='play')return;
+  mode='prank';prankT=0;sfx.win();save.pranks=(save.pranks||0)+1;levelPranks++;persist();
+  const p=G.player;
+  for(let i=0;i<30;i++)G.parts.push({k:'px',x:p.x+5,y:p.y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*4,t:70,c:['#ffd23f','#5ec639','#78c8ff','#e43b44'][i%4],g:.15});
+}
+function nextLevel(){levelIdx++;checkpoint=null;resetLevelStats();if(levelIdx>=LEVELS.length){mode='end';return;}loadLevel(levelIdx);mode='play';}
 
 /* ================= UPDATE ================= */
 function step(){
@@ -406,12 +485,19 @@ function step(){
   if(mode==='play')update(G);
   else if(mode==='dead'){deadT++;updateParts(G);if(G.shake>0)G.shake--;if(deadT>60||(deadT>14&&jumpPressed))respawn();}
   else if(mode==='win'){winT++;updateParts(G);if(winT>95)nextLevel();}
+  else if(mode==='prank'){prankT++;updateParts(G);if(prankT===62)sfx.laugh();if(prankT>150){checkpoint=null;respawn();}}
 }
 function update(g){
   g.t++;
   if(g.L.update)g.L.update(g);
   updatePlayer(g);
   const p=g.player,pr=prect(p),pcx=p.x+p.w/2;
+  // ground that moves when you jump near it
+  if(g.jumped)for(const gr of g.groups){if(gr.done)continue;
+    const dx=Math.max(0,gr.minx*T-(p.x+p.w),p.x-(gr.maxx+1)*T),dy=Math.max(0,gr.miny*T-(p.y+p.h),p.y-(gr.maxy+1)*T);
+    if(dx<3.5*T&&dy<5*T){gr.done=true;for(const [x,y] of gr.tiles)g.map[y][x]='.';
+      g.ents.push({k:'slab',tiles:gr.tiles,dx:gr.shift[0]*T,dy:gr.shift[1]*T,t:0,ox:0,oy:0});sfx.slide();}}
+  if(g.L.dark){if(g.t%200===40){g.flash=16;sfx.thunder();}if(g.flash>0)g.flash--;}
   // crumbling floors
   for(const c of g.crumbles){if(--c.t===0)for(const [x,y] of c.tiles){g.map[y][x]='.';for(let k=0;k<3;k++)g.parts.push({k:'deb',x:x*T+((k*5)%12),y:y*T+k*4,vx:(Math.random()-.5)*1.5,vy:-Math.random()*2,t:70,g:.35,c:k?'#b5713f':'#5ec639'});}}
   g.crumbles=g.crumbles.filter(c=>c.t>0);
@@ -424,6 +510,7 @@ function update(g){
       case 'door':
         if(e.kind==='exit'){if(ov(pr,{x:e.x+3,y:e.y+6,w:10,h:26}))win();}
         else if(e.kind==='mimic'){if(ov(pr,{x:e.x+2,y:e.y+4,w:12,h:28})){e.bite=1;die('mimic');}}
+        else if(e.kind==='prank'){if(ov(pr,{x:e.x+3,y:e.y+6,w:10,h:26}))prank();}
         else if(e.kind==='run'){
           if(e.st===0&&e.target&&Math.abs(pcx-(e.x+8))<56&&Math.abs(p.y-(e.y+16))<48){e.st=1;e.fx=e.x;e.fy=e.y;e.t=0;sfx.door();}
           else if(e.st===1){e.t=Math.min(1,e.t+1/26);const q=e.t<.5?2*e.t*e.t:1-Math.pow(-2*e.t+2,2)/2;e.x=e.fx+(e.target.x-e.fx)*q;e.y=e.fy+(e.target.y-e.fy)*q-Math.sin(Math.PI*e.t)*34;if(e.t>=1)e.st=2;}
@@ -431,13 +518,14 @@ function update(g){
         }break;
       case 'blob':
         if(e.dead){if(++e.dead>30)e.gone=true;break;}
+        if(!e.awake){if(e.x<g.cam+W+16)e.awake=true;else break;}
         bodyMove(g,e);if(e.y>ROWS*T+20){e.gone=true;break;}
         if(ov(pr,e)){if(p.vy>0&&p.y+p.h-p.vy<=e.y+5){e.dead=1;p.vy=-6;p.springing=true;sfx.stomp();}else die('blob');}
         break;
       case 'hspike':
         if(!e.on&&Math.abs(pcx-(e.x+8))<22&&p.y+p.h>e.y-40&&p.y<e.y+T){e.on=true;sfx.pop();}
         if(e.on)e.up=Math.min(1,e.up+.34);
-        if(e.up>.6&&ov(pr,{x:e.x+3,y:e.y+8,w:10,h:8}))die('hidden');
+        if(e.up>.6&&ov(pr,{x:e.x+3,y:e.y+10,w:10,h:6}))die('hidden');
         break;
       case 'slider':
         if(!e.on&&pcx<e.x&&e.x-pcx<7*T&&Math.abs(p.y-e.y)<40){e.on=true;e.vx=-3.4;sfx.pop();}
@@ -455,8 +543,19 @@ function update(g){
         if(p.vy>=0&&ov(pr,{x:e.x+2,y:e.y+8,w:12,h:8})){p.y=e.y+8-p.h;p.vy=-e.pow;p.springing=true;p.ground=false;p.coyote=0;e.sq=8;sfx.spring();}
         break;
       case 'flag':
-        if(!e.on&&ov(pr,{x:e.x+4,y:e.y-16,w:8,h:32})){e.on=true;checkpoint={x:e.x+3,y:e.y+2};sfx.coin();}
+        if(!e.on&&ov(pr,{x:e.x+4,y:e.y-16,w:8,h:32})){e.on=true;if(e.fake)fakeCpHit=true;else checkpoint={x:e.x+3,y:e.y+2};sfx.coin();}
         break;
+      case 'pspike':{const want=(g.t%110)>=60?1:0;
+        if(want&&!e.was&&Math.abs(e.x-p.x)<200)sfx.tick();e.was=want;
+        e.up=want?Math.min(1,e.up+.34):Math.max(0,e.up-.2);
+        if(e.up>.6&&ov(pr,{x:e.x+3,y:e.y+10,w:10,h:6}))die('spike');
+        break;}
+      case 'slab':{e.t=Math.min(1,e.t+.1);const q=1-Math.pow(1-e.t,3);e.ox=e.dx*q;e.oy=e.dy*q;
+        if(e.t>=1){e.gone=true;const sx=Math.round(e.dx/T),sy=Math.round(e.dy/T);
+          for(const [x,y,ch] of e.tiles){const nx=x+sx,ny=y+sy;if(nx>=0&&nx<g.w&&ny>=0&&ny<ROWS&&g.map[ny][nx]==='.')g.map[ny][nx]=ch;}
+          const x0=Math.floor(p.x/T),x1=Math.floor((p.x+p.w-.01)/T),y0=Math.floor(p.y/T),y1=Math.floor((p.y+p.h-.01)/T);
+          for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const c=tileAt(g,tx,ty);if(c!=='W'&&solid(c)){p.y=ty*T-p.h;p.vy=Math.min(p.vy,0);}}}
+        break;}
       case 'ball':
         e.vy=Math.min(e.vy+.25,5);if(e.vy>0)e.vx+=Math.sign(pcx-(e.x+6))*.12;e.vx=Math.max(-1.6,Math.min(1.6,e.vx));
         e.x+=e.vx;e.y+=e.vy;if(e.y>H+20)e.gone=true;
@@ -477,8 +576,8 @@ function update(g){
   // tile hazards
   {const x0=Math.floor(pr.x/T),x1=Math.floor((pr.x+pr.w)/T),y0=Math.floor(pr.y/T),y1=Math.floor((pr.y+pr.h)/T);
    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const ch=tileAt(g,tx,ty),X=tx*T,Y=ty*T;
-     if(ch==='^'&&ov(pr,{x:X+2,y:Y+8,w:12,h:8}))die('spike');
-     else if(ch==='V'&&ov(pr,{x:X+2,y:Y,w:12,h:8}))die(p.springing?'spring':'spike');
+     if(ch==='^'&&ov(pr,{x:X+3,y:Y+10,w:10,h:6}))die('spike');
+     else if(ch==='V'&&ov(pr,{x:X+3,y:Y,w:10,h:6}))die(p.springing?'spring':'spike');
      else if(ch==='L'&&ov(pr,{x:X,y:Y+5,w:16,h:11}))die('lava');}}
   // chasing wall
   if(g.wall&&mode==='play'){const w=g.wall;if(!w.on&&p.x>w.spawnX+40)w.on=true;if(w.on)w.x+=1.55;if(p.x<w.x+6)die('wall');}
@@ -531,11 +630,14 @@ function drawGame(){
   ctx.save();ctx.translate(-cam+sx,sy);
   // tiles
   const x0=Math.max(0,Math.floor(cam/T)-1),x1=Math.min(g.w-1,Math.floor((cam+W)/T)+1);
-  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++){const ch=g.map[ty][tx];if(ch==='.'||ch==='i')continue;
+  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++){const ch=g.map[ty][tx];if(ch==='.'||ch==='i'||ch==='F')continue;
+    if(ch==='n'){const h=((tx*73)^(ty*151))&255;if((tick+h*7)%110<10){const sx2=tx*T+2+(h%11),sy2=ty*T+1+((h>>3)%3);R(ctx,'#dff3ff',sx2-1,sy2,3,1);R(ctx,'#dff3ff',sx2,sy2-1,1,3);R(ctx,'#ffffff',sx2,sy2,1,1);}continue;}
     let dx=tx*T,dy=ty*T;
     for(const b of g.bumps)if(b.tx===tx&&b.ty===ty)dy-=Math.round(Math.sin(b.t/8*Math.PI)*4);
     if(ch==='c'&&g.ckeys.has(tx+','+ty)){dx+=((tick>>1)%2)?1:-1;}
     drawTile(g,ch,dx,dy,tx,ty);}
+  // where you died before
+  ctx.globalAlpha=.4;for(const m of marks)ctx.drawImage(SKULL,Math.round(m.x)-3,Math.round(m.y)-3);ctx.globalAlpha=1;
   // entities
   for(const e of g.ents)drawEnt(g,e);
   // player
@@ -548,19 +650,26 @@ function drawGame(){
     else if(q.k==='spark'){const r=12-q.t;R(ctx,'#fff4a8',q.x-r,q.y,2,2);R(ctx,'#fff4a8',q.x+r,q.y,2,2);R(ctx,'#fff4a8',q.x,q.y-r,2,2);R(ctx,'#fff4a8',q.x,q.y+r,2,2);}
     else if(q.k==='px')R(ctx,q.c,Math.round(q.x),Math.round(q.y),2,2);
     else if(q.k==='deb')R(ctx,q.c,Math.round(q.x),Math.round(q.y),4,4);}
+  // fake bricks are drawn in front, so whatever hides behind them stays hidden
+  for(let ty=0;ty<ROWS;ty++)for(let tx=x0;tx<=x1;tx++)if(g.map[ty][tx]==='F')ctx.drawImage(TILES.brickF,tx*T,ty*T);
   // chasing wall
   if(g.wall){const wx=Math.round(g.wall.x);if(wx>cam-40){R(ctx,'#2b1a2e',cam-10,0,wx-cam+10,H);R(ctx,'#4a1f33',wx-6,0,6,H);
     for(let y=((tick*2)%16)-16;y<H;y+=16){for(let r=0;r<8;r++){const hw=8-r;R(ctx,r<2?'#ffffff':'#d9dde8',wx+r,y+8-hw/2,1,hw);}}
     R(ctx,'#e43b44',wx-14,20+((tick>>3)%2),4,4);R(ctx,'#e43b44',wx-14,H-60,4,4);}}
   ctx.restore();
+  if(g.L.dark)drawDark(g,cam);
   drawHUD(g);
   // sign text
   const p=g.player;
   for(const e of g.ents)if(e.k==='sign'&&Math.abs(p.x+5-(e.x+8))<40&&Math.abs(p.y-e.y)<40){
-    const lines=wrap(e.text,32),bw=Math.min(W-24,Math.max(...lines.map(l=>l.length))*8+20),bh=lines.length*12+14,bx=(W-bw)/2,by=24;
+    const txt=Array.isArray(e.text)?e.text[Math.min(levelDeaths+2*levelPranks,e.text.length-1)]:e.text;
+    const lines=wrap(txt,32),bw=Math.min(W-24,Math.max(...lines.map(l=>l.length))*8+20),bh=lines.length*12+14,bx=(W-bw)/2,by=24;
     R(ctx,'#1b1b2f',bx-2,by-2,bw+4,bh+4);R(ctx,'#fff8e7',bx,by,bw,bh);R(ctx,'#e9dcc0',bx,by+bh-3,bw,3);
     lines.forEach((l,n)=>text(l,W/2,by+8+n*12,8,'#3d2614','center',null));}
   if(mode==='dead')drawDeath();
+  if(mode==='prank'){const a=Math.min(1,prankT/20);ctx.fillStyle=`rgba(27,27,47,${.55*a})`;ctx.fillRect(0,0,W,H);
+    if(prankT<62){text('NICE.',W/2,H/2-20,16,'#ffd23f','center','#7a2a3a');text(levelIdx+1<LEVELS.length?'Next: '+LEVELS[levelIdx+1].name:'',W/2,H/2+8,8,'#f3eaff','center');}
+    else{text('...JUST KIDDING.',W/2+(((prankT>>2)%2)?1:-1),H/2-20,16,'#e43b44','center','#1b1b2f');text('Back to the start :)',W/2,H/2+8,8,'#f3eaff','center');}}
   if(mode==='win'){const a=Math.min(1,winT/20);ctx.fillStyle=`rgba(27,27,47,${.55*a})`;ctx.fillRect(0,0,W,H);
     text(winMsg,W/2,H/2-20,16,'#ffd23f','center','#7a2a3a');
     text(levelIdx+1<LEVELS.length?'Next: '+LEVELS[levelIdx+1].name:'That was the last door...',W/2,H/2+8,8,'#f3eaff','center');}
@@ -573,6 +682,8 @@ function drawEnt(g,e){
     case 'blob':{const x=Math.round(e.x),y=Math.round(e.y);
       if(e.dead){R(ctx,'#4b2a7a',x,y+5,12,3);R(ctx,'#8e5bd6',x+1,y+5,10,2);}
       else{const bob=(tick>>3)%2;ctx.save();if(e.vx>0){ctx.translate(x*2+12,0);ctx.scale(-1,1);}ctx.drawImage(BLOB,x,y-bob,12,8+bob);ctx.restore();}break;}
+    case 'slab':for(const [x,y,ch] of e.tiles){const above=e.tiles.some(t=>t[0]===x&&t[1]===y-1)?'z':'.';drawTile(g,ch,Math.round(x*T+e.ox),Math.round(y*T+e.oy),x,y,above);}break;
+    case 'pspike':
     case 'hspike':if(e.up>0){const h=Math.round(e.up*8);ctx.drawImage(TILES.spike,0,8,16,h,e.x,e.y+16-h,16,h);}break;
     case 'slider':{const x=Math.round(e.x),y=e.y;R(ctx,'#454b66',x+5,y+2,11,14);R(ctx,'#8b93af',x+6,y+3,9,12);R(ctx,'#c2c8dc',x+6,y+3,9,1);
       for(let s=0;s<3;s++)for(let r=0;r<5;r++){const hw=Math.ceil((r+1)/2);R(ctx,'#eef0f6',x+r,y+4+s*4+2-hw/2,1,hw);}R(ctx,'#e43b44',x+9,y+7,2,2);break;}
@@ -584,6 +695,20 @@ function drawEnt(g,e){
       R(ctx,'#a22633',x+1,y+8+sq,14,3);R(ctx,'#e43b44',x+1,y+8+sq,14,1);break;}
     case 'flag':{R(ctx,'#d9dde8',e.x+7,e.y-16,2,32);R(ctx,'#454b66',e.x+5,e.y+14,6,2);const c=e.on?'#5ec639':'#e43b44';R(ctx,c,e.x+9,e.y-15,9,6);R(ctx,c,e.x+9,e.y-9,6,2);break;}
   }
+}
+const DK=canvasOf(W/2,H/2,()=>{}),dctx=DK.getContext('2d');
+function drawDark(g,cam){
+  const a=g.flash>8?0:g.flash>0?.97*(1-g.flash/8):.97;
+  dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,W/2,H/2);dctx.fillStyle=`rgba(5,3,12,${a})`;dctx.fillRect(0,0,W/2,H/2);
+  dctx.globalCompositeOperation='destination-out';
+  const hole=(x,y,r,s)=>{x=(x-cam)/2;y/=2;r/=2;const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(.5,`rgba(0,0,0,${s*.8})`);gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(x-r,y-r,r*2,r*2);};
+  const p=g.player;if(mode!=='dead')hole(p.x+5,p.y+7,58,1);
+  for(const e of g.ents){
+    if(e.k==='coin')hole(e.x+4,e.y+5,14,.9);
+    else if(e.k==='door')hole(e.x+12,e.y+18,9,.8);
+    else if((e.k==='blob'&&!e.dead)||e.k==='fish'||e.k==='ball')hole(e.x+6,e.y+4,10,.8);
+    else if(e.k==='sign')hole(e.x+8,e.y+5,14,.7);}
+  ctx.drawImage(DK,0,0,W,H);
 }
 function drawHUD(g){
   R(ctx,'rgba(27,27,47,.72)',0,0,W,14);
@@ -597,20 +722,19 @@ function drawDeath(){
   lines.forEach((l,n)=>text(l,W/2,y0+10+n*12,8,'#f3eaff','center'));
   if(deadT>14&&(tick>>4)%2)text('press jump',W/2,y0+22+lines.length*12,8,'#a99cc6','center');
 }
-function levelBox(i){const n=LEVELS.length,bw=28,gap=10,tot=n*bw+(n-1)*gap;return {x:(W-tot)/2+i*(bw+gap),y:122,w:bw,h:26};}
+function levelBox(i){const row=Math.floor(i/6),col=i%6;return {x:(W-196)/2+col*34,y:100+row*28,w:26,h:22};}
 function drawTitle(){
   drawSky(tick*.5);
   for(let x=0;x<W;x+=T){ctx.drawImage(TILES.grass0,x,H-32);ctx.drawImage(TILES.dirt1,x,H-16);}
-  text('TRUST',W/2,22,24,'#ffffff','center','#1b1b2f');
-  text('ISSUES',W/2+((tick>>5)%7===0?2:0),52,24,'#ffd23f','center','#7a2a3a');
-  text('a platformer that lies to you',W/2,86,8,'#1b1b2f','center',null);
-  text('PICK A LEVEL',W/2,108,8,'#1b1b2f','center',null);
+  text('TRUST',W/2,10,24,'#ffffff','center','#1b1b2f');
+  text('ISSUES',W/2+((tick>>5)%7===0?2:0),38,24,'#ffd23f','center','#7a2a3a');
+  text('a platformer that lies to you',W/2,70,8,'#1b1b2f','center',null);
+  text('PICK A LEVEL',W/2,86,8,'#1b1b2f','center',null);
   for(let i=0;i<LEVELS.length;i++){const b=levelBox(i),open=i<=maxSel(),on=i===sel;
-    R(ctx,'#1b1b2f',b.x-2,b.y-2,b.w+4,b.h+4);R(ctx,open?(on?'#ffd23f':'#f7b733'):'#6a718f',b.x,b.y,b.w,b.h);R(ctx,open?'#fff4a8':'#8b93af',b.x,b.y,b.w,2);
-    text(open?String(i+1):'?',b.x+b.w/2,b.y+9,8,open?'#6b3b0a':'#454b66','center',null);
-    if(on)text('v',b.x+b.w/2,b.y-12+((tick>>4)%2),8,'#e43b44','center',null);}
+    R(ctx,on&&(tick>>3)%2?'#e43b44':'#1b1b2f',b.x-2,b.y-2,b.w+4,b.h+4);R(ctx,open?(on?'#ffd23f':'#f7b733'):'#6a718f',b.x,b.y,b.w,b.h);R(ctx,open?'#fff4a8':'#8b93af',b.x,b.y,b.w,2);
+    text(open?String(i+1):'?',b.x+b.w/2+(i>8?1:0),b.y+8,8,open?'#6b3b0a':'#454b66','center',null);}
   text((sel+1)+'. '+LEVELS[sel].name,W/2,158,8,'#1b1b2f','center',null);
-  if((tick>>5)%2)text('PRESS ENTER OR TAP',W/2,174,8,'#ffffff','center');
+  if((tick>>5)%2)text('PRESS ENTER OR TAP',W/2,172,8,'#ffffff','center');
   ctx.drawImage(PSPR.idle[0],60,H-46);
   ctx.drawImage(SKULL,W-84,H-24);text('DEATHS '+save.deaths,W-74,H-24,8,'#ffffff','left');
 }
@@ -619,9 +743,10 @@ function drawEnd(){
   ctx.fillStyle='rgba(27,27,47,.6)';ctx.fillRect(0,0,W,H);
   text('THE END',W/2,40,24,'#ffd23f','center','#7a2a3a');
   text('(no more doors, promise)',W/2,76,8,'#f3eaff','center');
-  text('TOTAL DEATHS: '+save.deaths,W/2,104,8,'#e43b44','center');
-  const d=save.deaths,rank=d<30?'Suspiciously good. Cheater?':d<80?'Respectable rage.':d<200?'Certified rage quitter (who did not quit).':'Please go outside.';
-  wrap(rank,40).forEach((l,n)=>text(l,W/2,124+n*12,8,'#f3eaff','center'));
+  text('TOTAL DEATHS: '+save.deaths,W/2,96,8,'#e43b44','center');
+  text('TIMES PRANKED: '+(save.pranks||0),W/2,110,8,'#ffd23f','center');
+  const d=save.deaths,rank=d<60?'Suspiciously good. Cheater?':d<160?'Respectable rage.':d<400?'Certified rage quitter (who did not quit).':'Please go outside.';
+  wrap(rank,40).forEach((l,n)=>text(l,W/2,130+n*12,8,'#f3eaff','center'));
   if((tick>>5)%2)text('PRESS ENTER OR TAP',W/2,170,8,'#ffffff','center');
 }
 function draw(){
